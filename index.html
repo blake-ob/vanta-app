@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="description" content="VANTA — Personal Performance System">
+  <title>VANTA</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#0b0b0d;--panel:#17171b;--line:#29292f;--muted:#92929b;--white:#f4f4f5;--accent:#d8d8dc}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:88px}
+    header{padding:22px 20px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,13,.96);backdrop-filter:blur(12px);z-index:3}
+    .brand{font-size:27px;font-weight:900;letter-spacing:6px}.tag{font-size:10px;letter-spacing:2.5px;color:var(--muted);margin-top:4px}
+    main{max-width:720px;margin:auto;padding:20px 16px 30px}
+    .page{display:none}.page.active{display:block}
+    .eyebrow{color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+    h1{font-size:28px;margin:8px 0 5px}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+    p{line-height:1.5}.muted{color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
+    .metric{font-size:28px;font-weight:750;margin-top:8px}.metric-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+    button{font:inherit;cursor:pointer}.primary{background:var(--white);color:#111;border:0;border-radius:9px;padding:12px 15px;font-weight:750}
+    .secondary{background:#222228;color:var(--white);border:1px solid #383840;border-radius:9px;padding:10px 13px;font-weight:650}
+    .danger{background:transparent;color:#e6a3a3;border:1px solid #694343;border-radius:9px;padding:9px 12px}
+    input,select{width:100%;background:#101014;color:var(--white);border:1px solid #393941;border-radius:9px;padding:12px;margin:6px 0 13px;font:inherit}
+    label{display:block;font-size:12px;color:#b9b9c1;margin-top:5px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+    nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:rgba(20,20,24,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+    nav button{background:transparent;border:0;color:#92929b;font-size:10px;letter-spacing:.6px;padding:7px 9px;min-width:62px}
+    nav button.active{color:#fff}nav button span{display:block;font-size:17px;margin-bottom:3px}
+    .empty{color:var(--muted);font-size:13px;padding:10px 0}
+    .pill{display:inline-block;border:1px solid #3b3b43;border-radius:20px;padding:5px 9px;font-size:11px;color:#c5c5cb}
+    .notice{border-left:2px solid #777;padding:8px 0 8px 12px;color:#b7b7bf;font-size:12px}
+    @media(min-width:600px){main{padding-top:28px}.grid{gap:14px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">VANTA</div>
+  <div class="tag">PERSONAL PERFORMANCE SYSTEM</div>
+</header>
+<main>
+  <section id="home" class="page active">
+    <div class="eyebrow" id="today"></div>
+    <h1>Overview.</h1>
+    <p class="muted">Consistency over intensity. Keep a record of your work.</p>
+    <div class="grid">
+      <div class="card"><div class="metric-label">Workouts logged</div><div class="metric" id="workoutCount">0</div></div>
+      <div class="card"><div class="metric-label">Exercises logged</div><div class="metric" id="exerciseCount">0</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2>Today's training</h2><span class="pill">VANTA</span></div>
+      <p class="muted">Record a session when you're ready. Rest and recovery count too.</p>
+      <button class="primary" data-go="training">Open training</button>
+    </div>
+    <div class="card"><h2>Recent activity</h2><div id="recent" class="empty">No workouts recorded yet.</div></div>
+  </section>
+
+  <section id="training" class="page">
+    <div class="eyebrow">Session log</div><h1>Training.</h1>
+    <div class="card">
+      <label for="exerciseName">Exercise</label><input id="exerciseName" maxlength="70" placeholder="e.g. Goblet squat">
+      <div class="grid">
+        <div><label for="sets">Sets</label><input id="sets" type="number" min="1" max="30" inputmode="numeric" placeholder="3"></div>
+        <div><label for="reps">Reps per set</label><input id="reps" type="number" min="1" max="100" inputmode="numeric" placeholder="8"></div>
+      </div>
+      <label for="weight">Weight (lb) — optional</label><input id="weight" type="number" min="0" max="2000" step="0.5" inputmode="decimal" placeholder="Bodyweight or leave blank">
+      <button class="primary" id="addExercise">Add exercise</button>
+    </div>
+    <div class="card">
+      <div class="row"><h2>Current session</h2><span class="pill" id="sessionCount">0 exercises</span></div>
+      <div id="sessionList" class="empty">Nothing added yet.</div>
+      <div class="row" style="margin-top:14px"><button class="secondary" id="clearSession">Clear session</button><button class="primary" id="finishSession">Save workout</button></div>
+    </div>
+    <p class="notice">Use comfortable, controlled training and stop if something hurts. This tracker records your sessions; it doesn't prescribe how hard to train.</p>
+  </section>
+
+  <section id="progress" class="page">
+    <div class="eyebrow">Your records</div><h1>Progress.</h1>
+    <div class="grid">
+      <div class="card"><div class="metric-label">Sessions</div><div class="metric" id="progressWorkouts">0</div></div>
+      <div class="card"><div class="metric-label">Total sets</div><div class="metric" id="progressSets">0</div></div>
+    </div>
+    <div class="card"><h2>Training history</h2><div id="history" class="empty">Your saved workouts will appear here.</div></div>
+  </section>
+
+  <section id="equipment" class="page">
+    <div class="eyebrow">Your setup</div><h1>Equipment.</h1>
+    <div class="card">
+      <label for="gearName">Equipment item</label><input id="gearName" maxlength="70" placeholder="e.g. Adjustable dumbbells">
+      <button class="primary" id="addGear">Add equipment</button>
+      <div id="gearList" style="margin-top:12px" class="empty">Your equipment list is empty.</div>
+    </div>
+  </section>
+
+  <section id="settings" class="page">
+    <div class="eyebrow">App preferences</div><h1>Settings.</h1>
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="muted">Your records are stored in this browser on this device. They are not automatically synced to another phone.</p>
+      <button class="secondary" id="exportData">Export backup</button>
+      <label for="importFile">Restore from a VANTA backup</label><input id="importFile" type="file" accept="application/json">
+    </div>
+    <div class="card">
+      <h2>Reset app data</h2><p class="muted">This permanently clears the workouts and equipment saved in this browser.</p>
+      <button class="danger" id="resetData">Delete all local data</button>
+    </div>
+    <p class="muted">VANTA prototype · Version 1.0</p>
+  </section>
+</main>
+
+<nav aria-label="Main navigation">
+  <button class="active" data-page="home"><span>⌂</span>HOME</button>
+  <button data-page="training"><span>＋</span>TRAIN</button>
+  <button data-page="progress"><span>↗</span>PROGRESS</button>
+  <button data-page="equipment"><span>▦</span>GEAR</button>
+  <button data-page="settings"><span>⚙</span>SETTINGS</button>
+</nav>
+
+<script>
+(() => {
+  const KEY = "vanta-data-v1";
+  const $ = id => document.getElementById(id);
+  const blank = () => ({workouts:[], gear:[]});
+  function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return blank()}}
+  let data = load(), session = [];
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); render(); };
+  const safe = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const dateText = () => new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+  function show(page){
+    document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id===page));
+    document.querySelectorAll("nav button").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.page)));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+  function renderSession(){
+    $("sessionCount").textContent = `${session.length} exercise${session.length===1?"":"s"}`;
+    $("sessionList").innerHTML = session.length ? session.map((x,i)=>`<div class="item"><div class="row"><strong>${safe(x.name)}</strong><button class="danger" data-remove="${i}">Remove</button></div><div class="muted">${x.sets} sets × ${x.reps} reps${x.weight!==null?` · ${x.weight} lb`:""}</div></div>`).join("") : '<div class="empty">Nothing added yet.</div>';
+    document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{session.splice(Number(b.dataset.remove),1);renderSession()}));
+  }
+  $("addExercise").addEventListener("click",()=>{
+    const name=$("exerciseName").value.trim(), sets=Number($("sets").value), reps=Number($("reps").value);
+    const weightText=$("weight").value.trim(), weight=weightText===""?null:Number(weightText);
+    if(!name || !Number.isInteger(sets)||sets<1||sets>30 || !Number.isInteger(reps)||reps<1||reps>100 || (weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000))){
+      alert("Enter an exercise name, valid sets and reps, and an optional valid weight.");return;
+    }
+    session.push({name,sets,reps,weight});
+    $("exerciseName").value=$("sets").value=$("reps").value=$("weight").value="";
+    renderSession();
+  });
+  $("clearSession").addEventListener("click",()=>{if(session.length&&confirm("Clear this unsaved session?")){session=[];renderSession()}});
+  $("finishSession").addEventListener("click",()=>{
+    if(!session.length){alert("Add at least one exercise first.");return}
+    data.workouts.unshift({id:Date.now(),date:dateText(),items:[...session]});session=[];renderSession();save();show("progress");
+  });
+  $("addGear").addEventListener("click",()=>{
+    const name=$("gearName").value.trim();if(!name)return;
+    data.gear.push({id:Date.now(),name});$("gearName").value="";save();
+  });
+  function render(){
+    const exercises=data.workouts.reduce((n,w)=>n+w.items.length,0);
+    const sets=data.workouts.reduce((n,w)=>n+w.items.reduce((m,x)=>m+x.sets,0),0);
+    $("workoutCount").textContent=data.workouts.length;$("exerciseCount").textContent=exercises;
+    $("progressWorkouts").textContent=data.workouts.length;$("progressSets").textContent=sets;
+    $("recent").innerHTML=data.workouts.length?data.workouts.slice(0,3).map(w=>`<div class="item"><strong>${safe(w.date)}</strong><div class="muted">${w.items.length} exercises</div></div>`).join(""):'<div class="empty">No workouts recorded yet.</div>';
+    $("history").innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="item"><strong>${safe(w.date)}</strong><div class="muted">${w.items.map(x=>`${safe(x.name)} (${x.sets}×${x.reps})`).join(" · ")}</div></div>`).join(""):'<div class="empty">Your saved workouts will appear here.</div>';
+    $("gearList").innerHTML=data.gear.length?data.gear.map(g=>`<div class="item row"><span>${safe(g.name)}</span><button class="danger" data-gear-remove="${g.id}">Remove</button></div>`).join(""):'<div class="empty">Your equipment list is empty.</div>';
+    document.querySelectorAll("[data-gear-remove]").forEach(b=>b.addEventListener("click",()=>{data.gear=data.gear.filter(g=>g.id!==Number(b.dataset.gearRemove));save()}));
+  }
+  $("exportData").addEventListener("click",()=>{
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vanta-backup.json";a.click();URL.revokeObjectURL(url);
+  });
+  $("importFile").addEventListener("change",async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed.workouts)||!Array.isArray(parsed.gear))throw Error();data=parsed;save();alert("Backup restored.")}catch{alert("That file doesn't look like a VANTA backup.")}e.target.value="";
+  });
+  $("resetData").addEventListener("click",()=>{if(confirm("Delete all VANTA workouts and equipment saved on this device?")){data=blank();session=[];localStorage.removeItem(KEY);render();renderSession();}});
+  $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  render();renderSession();
+
+  if("serviceWorker" in navigator && location.protocol!=="file:"){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
